@@ -1,18 +1,34 @@
 #pragma once
-#include "Person.h"
 #include "Specialization.h"
 #include "Observation.h"
 #include <vector>
+#include <string>
 
 /**
  * @brief Класс MedicalWorker - представляет медицинского работника.
- *
- * Наследник Person. Хранит специализацию, должность, список наблюдений
- * и список ФИО пациентов, за которыми наблюдает.
+ * 
+ * Содержит уникальный идентификатор, ФИО, специализацию, должность.
+ * Хранит список наблюдений и список ФИО пациентов, за которыми наблюдает.
+ * Является самостоятельным классом (без базового класса).
  */
-class MedicalWorker : public Person
+class MedicalWorker
 {
 private:
+    /**
+     * @brief Статический счетчик для автогенерации уникальных ID.
+     */
+    static int nextId;
+
+    /**
+     * @brief Уникальный идентификатор медработника.
+     */
+    int id;
+
+    /**
+     * @brief ФИО медработника.
+     */
+    std::string name;
+
     /**
      * @brief Специализация медработника.
      */
@@ -36,6 +52,7 @@ private:
 public:
     /**
      * @brief Конструктор по умолчанию.
+     * Автоматически генерирует новый уникальный ID.
      */
     MedicalWorker();
 
@@ -46,10 +63,19 @@ public:
      * @param position - должность.
      * @param id - ID (0 для автогенерации).
      */
-    MedicalWorker(const std::string &name,
-                  const Specialization &specialization,
-                  const std::string &position,
-                  const int id = 0);
+    MedicalWorker(const std::string &name, const Specialization &specialization, const std::string &position, const int id = 0);
+
+    /**
+     * @brief Получить уникальный идентификатор.
+     * @return ID медработника.
+     */
+    int getId() const noexcept;
+
+    /**
+     * @brief Получить ФИО.
+     * @return Ссылка на строку с ФИО.
+     */
+    const std::string &getName() const noexcept;
 
     /**
      * @brief Получить специализацию.
@@ -95,8 +121,8 @@ public:
     bool observesPatient(const std::string &patientName) const noexcept;
 
     /**
-     * @brief Получить информацию о медработнике.
+     * @brief Получить информацию о медработнике в виде строки.
      * @return Строка с ID, ФИО, специализацией и должностью.
      */
-    std::string getInfo() const override;
+    std::string getInfo() const;
 };
