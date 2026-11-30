@@ -1,6 +1,5 @@
 #include <iostream>
 #include <vector>
-#include <functional>
 #include "Hospital.h"
 #include "Person.h"
 #include "MedicalWorker.h"
@@ -13,23 +12,32 @@ int main() {
     system("chcp 65001 > nul");
 
     Hospital hospital;
+    
+    hospital.addWard(Ward("101"));
+    hospital.addWard(Ward("102"));
+    hospital.addSpecialization(Specialization("Терапевт"));
+
+    MedicalWorker w1("Иванов Иван Иванович", Specialization("Терапевт"), "Врач-терапевт");
+    hospital.addWorker(w1);
+    
+    Patient p1("Петров Пётр Петрович", Ward("101"), "Иванов Иван Иванович");
+    hospital.addPatient(p1);
+
   
     
-    // 1. Создаем объекты ТОЛЬКО наследников
-    MedicalWorker derivedWorker("Алексеев Алексей Алексеевич", Specialization("Терапевт"), "Врач", 1000);
-    Patient derivedPatient("Базовый пациент", Ward("999"), "Неизвестный врач", 1001);
+    // 1. Создаем обычную коллекцию базового типа
+    std::vector<Person> baseCollection;
 
-    // 2. Коллекция базового типа (храним ссылки на Person)
-    std::vector<std::reference_wrapper<const Person>> baseCollection;
-    
-    // 3. Заполняем её наследниками
-    baseCollection.push_back(std::cref(derivedWorker));
-    baseCollection.push_back(std::cref(derivedPatient));
+    // 2. Создаем наследников (можно взять уже созданных w1 и p1)
+    baseCollection.push_back(w1);
+    baseCollection.push_back(p1);
 
-    // 4. Итерируем как коллекцию базового класса
+    // 3. Итерируем как коллекцию базового класса
     std::cout << "\n=== Коллекция базового типа ===" << std::endl;
     for (const Person &item : baseCollection)
+    {
         std::cout << item.getInfo() << "\n" << std::endl;
+    }
 
     return 0;
 }
