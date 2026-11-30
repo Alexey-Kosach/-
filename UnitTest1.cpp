@@ -2,7 +2,6 @@
 #include "CppUnitTest.h"
 
 #include "Hospital.h"
-#include "Person.h"
 #include "MedicalWorker.h"
 #include "Patient.h"
 #include "Ward.h"
@@ -98,44 +97,6 @@ namespace HospitalTests
 
             std::string s = o.toString();
             Assert::IsTrue(s.find("Петров П.П.") != std::string::npos);
-        }
-    };
-
-    /**
-     * @brief Тесты для класса Person.
-     */
-    TEST_CLASS(PersonTests)
-    {
-    public:
-        /**
-         * @brief Проверка конструктора по умолчанию и автогенерации ID.
-         */
-        TEST_METHOD(DefaultConstructorHasValidId)
-        {
-            Person p;
-            Assert::IsTrue(p.getId() > 0);
-            Assert::AreEqual(std::string(""), p.getName());
-        }
-
-        /**
-         * @brief Проверка конструктора с явным ID.
-         */
-        TEST_METHOD(ConstructorWithExplicitId)
-        {
-            Person p("Петров П.П.", 42);
-            Assert::AreEqual(42, p.getId());
-            Assert::AreEqual(std::string("Петров П.П."), p.getName());
-        }
-
-        /**
-         * @brief Проверка метода getInfo().
-         */
-        TEST_METHOD(GetInfo)
-        {
-            Person p("Сидоров С.С.", 10);
-            std::string info = p.getInfo();
-            Assert::IsTrue(info.find("ID: 10") != std::string::npos);
-            Assert::IsTrue(info.find("Сидоров С.С.") != std::string::npos);
         }
     };
 
@@ -318,7 +279,6 @@ namespace HospitalTests
         TEST_METHOD(DefaultConstructorEmptyCollections)
         {
             Hospital h;
-            Assert::IsTrue(h.getPersons().empty());
             Assert::IsTrue(h.getWorkers().empty());
             Assert::IsTrue(h.getPatients().empty());
             Assert::IsTrue(h.getWards().empty());
@@ -383,21 +343,6 @@ namespace HospitalTests
             Assert::AreEqual(size_t(2), h.getSpecializations().size());
             Assert::AreEqual(std::string("Терапевт"), h.getSpecializations()[0].getTitle());
             Assert::AreEqual(std::string("Хирург"), h.getSpecializations()[1].getTitle());
-        }
-
-        /**
-         * @brief Проверка полиморфизма через ссылки базового типа.
-         */
-        TEST_METHOD(PolymorphismByReference)
-        {
-            Person p("Базовый человек", 999);
-            MedicalWorker w("Иванов И.И.", Specialization("Терапевт"), "Врач");
-
-            const Person& pRef = p;
-            const Person& wRef = w;
-
-            Assert::IsTrue(pRef.getInfo().find("Терапевт") == std::string::npos);
-            Assert::IsTrue(wRef.getInfo().find("Терапевт") != std::string::npos);
         }
 
         /**
