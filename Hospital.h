@@ -1,5 +1,4 @@
 #pragma once
-#include "Person.h"
 #include "MedicalWorker.h"
 #include "Patient.h"
 #include "Ward.h"
@@ -9,18 +8,13 @@
 
 /**
  * @brief Класс Hospital - представляет больницу.
- *
- * Хранит коллекции людей, медработников, пациентов, палат и специализаций.
+ * 
+ * Хранит коллекции медработников, пациентов, палат и специализаций.
  * Предоставляет методы для добавления сущностей и вывода отчётов.
  */
 class Hospital
 {
 private:
-    /**
-     * @brief Коллекция базовых объектов Person.
-     */
-    std::vector<Person> persons;
-
     /**
      * @brief Коллекция медработников.
      */
@@ -60,12 +54,6 @@ public:
     ~Hospital() = default;
 
     /**
-     * @brief Добавить базового человека.
-     * @param person - объект Person.
-     */
-    void addPerson(const Person &person);
-
-    /**
      * @brief Добавить медработника.
      * @param worker - объект MedicalWorker.
      */
@@ -90,27 +78,26 @@ public:
     void addSpecialization(const Specialization &specialization);
 
     /**
-     * @brief Получить коллекцию базовых людей.
-     */
-    const std::vector<Person> &getPersons() const noexcept;
-
-    /**
      * @brief Получить коллекцию медработников.
+     * @return Ссылка на вектор медработников.
      */
     const std::vector<MedicalWorker> &getWorkers() const noexcept;
 
     /**
      * @brief Получить коллекцию пациентов.
+     * @return Ссылка на вектор пациентов.
      */
     const std::vector<Patient> &getPatients() const noexcept;
 
     /**
      * @brief Получить коллекцию палат.
+     * @return Ссылка на вектор палат.
      */
     const std::vector<Ward> &getWards() const noexcept;
 
     /**
      * @brief Получить коллекцию специализаций.
+     * @return Ссылка на вектор специализаций.
      */
     const std::vector<Specialization> &getSpecializations() const noexcept;
 
