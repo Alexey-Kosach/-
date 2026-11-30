@@ -1,17 +1,32 @@
 #pragma once
-#include "Person.h"
 #include "Ward.h"
 #include <vector>
 #include <string>
 
 /**
  * @brief Класс Patient - представляет пациента больницы.
- *
- * Наследник Person. Хранит палату, ФИО лечащего врача и список диагнозов.
+ * 
+ * Содержит уникальный идентификатор, ФИО, палату, ФИО лечащего врача 
+ * и список диагнозов. Является самостоятельным классом (без базового класса).
  */
-class Patient : public Person
+class Patient
 {
 private:
+    /**
+     * @brief Статический счетчик для автогенерации уникальных ID.
+     */
+    static int nextId;
+
+    /**
+     * @brief Уникальный идентификатор пациента.
+     */
+    int id;
+
+    /**
+     * @brief ФИО пациента.
+     */
+    std::string name;
+
     /**
      * @brief Палата пациента.
      */
@@ -30,6 +45,7 @@ private:
 public:
     /**
      * @brief Конструктор по умолчанию.
+     * Автоматически генерирует новый уникальный ID.
      */
     Patient();
 
@@ -40,10 +56,19 @@ public:
      * @param doctorName - ФИО лечащего врача.
      * @param id - ID (0 для автогенерации).
      */
-    Patient(const std::string &name,
-            const Ward &ward,
-            const std::string &doctorName,
-            const int id = 0);
+    Patient(const std::string &name, const Ward &ward, const std::string &doctorName, const int id = 0);
+
+    /**
+     * @brief Получить уникальный идентификатор.
+     * @return ID пациента.
+     */
+    int getId() const noexcept;
+
+    /**
+     * @brief Получить ФИО.
+     * @return Ссылка на строку с ФИО.
+     */
+    const std::string &getName() const noexcept;
 
     /**
      * @brief Получить палату.
@@ -77,8 +102,8 @@ public:
     bool hasDiagnosis(const std::string &diagnosis) const noexcept;
 
     /**
-     * @brief Получить информацию о пациенте.
+     * @brief Получить информацию о пациенте в виде строки.
      * @return Строка с ID, ФИО, палатой и врачом.
      */
-    std::string getInfo() const override;
+    std::string getInfo() const;
 };
