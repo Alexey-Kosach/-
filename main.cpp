@@ -23,7 +23,6 @@ int main() {
     Patient p1("Петров Пётр Петрович", Ward("101"), "Иванов Иван Иванович");
     hospital.addPatient(p1);
 
-  
     
     // 1. Создаем обычную коллекцию базового типа
     std::vector<Person> baseCollection;
