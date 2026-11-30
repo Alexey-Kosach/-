@@ -12,6 +12,9 @@ Person::Person(const std::string &name, const int id)
 }
 
 int Person::getId() const noexcept { return id; }
-
 const std::string &Person::getName() const noexcept { return name; }
 
+std::string Person::getInfo() const
+{
+    return "ID: " + std::to_string(id) + "\n   ФИО: " + name;
+}
