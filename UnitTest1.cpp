@@ -15,17 +15,29 @@
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
+/**
+ * @brief Пространство имен для модульных тестов больницы.
+ */
 namespace HospitalTests
 {
+    /**
+     * @brief Тесты для класса Ward.
+     */
     TEST_CLASS(WardTests)
     {
     public:
+        /**
+         * @brief Проверка конструктора по умолчанию.
+         */
         TEST_METHOD(DefaultConstructor)
         {
             Ward w;
             Assert::AreEqual(std::string(""), w.getNumber());
         }
 
+        /**
+         * @brief Проверка конструктора с параметрами и геттера.
+         */
         TEST_METHOD(ParameterizedConstructor)
         {
             Ward w("101");
@@ -33,15 +45,24 @@ namespace HospitalTests
         }
     };
 
+    /**
+     * @brief Тесты для класса Specialization.
+     */
     TEST_CLASS(SpecializationTests)
     {
     public:
+        /**
+         * @brief Проверка конструктора по умолчанию.
+         */
         TEST_METHOD(DefaultConstructor)
         {
             Specialization s;
             Assert::AreEqual(std::string(""), s.getTitle());
         }
 
+        /**
+         * @brief Проверка конструктора с параметрами и геттера.
+         */
         TEST_METHOD(ParameterizedConstructor)
         {
             Specialization s("Терапевт");
@@ -49,9 +70,15 @@ namespace HospitalTests
         }
     };
 
+    /**
+     * @brief Тесты для класса Observation.
+     */
     TEST_CLASS(ObservationTests)
     {
     public:
+        /**
+         * @brief Проверка конструктора по умолчанию.
+         */
         TEST_METHOD(DefaultConstructor)
         {
             Observation o;
@@ -59,6 +86,9 @@ namespace HospitalTests
             Assert::AreEqual(0, o.getDays());
         }
 
+        /**
+         * @brief Проверка геттеров и toString().
+         */
         TEST_METHOD(GettersAndToString)
         {
             Observation o("Петров П.П.", "15.10.2023", 5);
@@ -71,42 +101,39 @@ namespace HospitalTests
         }
     };
 
-    TEST_CLASS(PersonTests)
-    {
-    public:
-        TEST_METHOD(DefaultConstructorHasValidId)
-        {
-            Person p;
-            Assert::IsTrue(p.getId() > 0);
-            Assert::AreEqual(std::string(""), p.getName());
-        }
-
-        TEST_METHOD(ConstructorWithExplicitId)
-        {
-            Person p("Петров П.П.", 42);
-            Assert::AreEqual(42, p.getId());
-            Assert::AreEqual(std::string("Петров П.П."), p.getName());
-        }
-
-        TEST_METHOD(GetInfo)
-        {
-            Person p("Сидоров С.С.", 10);
-            std::string info = p.getInfo();
-            Assert::IsTrue(info.find("ID: 10") != std::string::npos);
-        }
-    };
-
+    /**
+     * @brief Тесты для класса MedicalWorker.
+     */
     TEST_CLASS(MedicalWorkerTests)
     {
     public:
+        /**
+         * @brief Проверка конструктора по умолчанию.
+         */
         TEST_METHOD(DefaultConstructor)
         {
             MedicalWorker w;
-            Assert::IsTrue(w.getId() > 0);
+            Assert::IsTrue(w.getId() > 0); // Проверка ID базового класса
+            Assert::AreEqual(std::string(""), w.getName()); // Проверка ФИО базового класса
             Assert::IsTrue(w.getObservations().empty());
             Assert::IsTrue(w.getObservedPatients().empty());
         }
 
+        /**
+         * @brief Проверка конструктора с параметрами и явным ID.
+         */
+        TEST_METHOD(ParameterizedConstructor)
+        {
+            MedicalWorker w("Иванов И.И.", Specialization("Терапевт"), "Врач-терапевт", 42);
+            Assert::AreEqual(42, w.getId());
+            Assert::AreEqual(std::string("Иванов И.И."), w.getName());
+            Assert::AreEqual(std::string("Терапевт"), w.getSpecialization().getTitle());
+            Assert::AreEqual(std::string("Врач-терапевт"), w.getPosition());
+        }
+
+        /**
+         * @brief Проверка добавления и поиска наблюдаемых пациентов.
+         */
         TEST_METHOD(ObservedPatientsAndObservesPatient)
         {
             MedicalWorker w("Иванов И.И.", Specialization("Терапевт"), "Врач");
@@ -119,6 +146,9 @@ namespace HospitalTests
             Assert::IsFalse(w.observesPatient("Кузнецов Д.А."));
         }
 
+        /**
+         * @brief Проверка добавления и получения наблюдений.
+         */
         TEST_METHOD(AddAndGetObservations)
         {
             MedicalWorker w("Иванов И.И.", Specialization("Терапевт"), "Врач");
@@ -127,18 +157,53 @@ namespace HospitalTests
 
             Assert::AreEqual(size_t(2), w.getObservations().size());
         }
+
+        /**
+         * @brief Проверка строки getInfo().
+         */
+        TEST_METHOD(GetInfoContainsAllFields)
+        {
+            MedicalWorker w("Иванов И.И.", Specialization("Терапевт"), "Врач", 77);
+            std::string info = w.getInfo();
+
+            Assert::IsTrue(info.find("ID: 77") != std::string::npos);
+            Assert::IsTrue(info.find("Иванов И.И.") != std::string::npos);
+            Assert::IsTrue(info.find("Терапевт") != std::string::npos);
+        }
     };
 
+    /**
+     * @brief Тесты для класса Patient.
+     */
     TEST_CLASS(PatientTests)
     {
     public:
+        /**
+         * @brief Проверка конструктора по умолчанию.
+         */
+        TEST_METHOD(DefaultConstructor)
+        {
+            Patient p;
+            Assert::IsTrue(p.getId() > 0); // Проверка ID базового класса
+            Assert::AreEqual(std::string(""), p.getName()); // Проверка ФИО базового класса
+            Assert::AreEqual(std::string(""), p.getWard().getNumber());
+        }
+
+        /**
+         * @brief Проверка конструктора с параметрами.
+         */
         TEST_METHOD(ParameterizedConstructor)
         {
-            Patient p("Петров П.П.", Ward("101"), "Иванов И.И.");
+            Patient p("Петров П.П.", Ward("101"), "Иванов И.И.", 55);
+            Assert::AreEqual(55, p.getId());
+            Assert::AreEqual(std::string("Петров П.П."), p.getName());
             Assert::AreEqual(std::string("101"), p.getWard().getNumber());
             Assert::AreEqual(std::string("Иванов И.И."), p.getDoctorName());
         }
 
+        /**
+         * @brief Проверка добавления и поиска диагнозов.
+         */
         TEST_METHOD(DiagnosesAndHasDiagnosis)
         {
             Patient p("Петров П.П.", Ward("101"), "Иванов И.И.");
@@ -148,18 +213,42 @@ namespace HospitalTests
             Assert::IsTrue(p.hasDiagnosis("Гастрит"));
             Assert::IsFalse(p.hasDiagnosis("ОРВИ"));
         }
+
+        /**
+         * @brief Проверка строки getInfo().
+         */
+        TEST_METHOD(GetInfoContainsAllFields)
+        {
+            Patient p("Петров П.П.", Ward("101"), "Иванов И.И.", 33);
+            std::string info = p.getInfo();
+
+            Assert::IsTrue(info.find("ID: 33") != std::string::npos);
+            Assert::IsTrue(info.find("Петров П.П.") != std::string::npos);
+            Assert::IsTrue(info.find("101") != std::string::npos);
+        }
     };
 
+    /**
+     * @brief Тесты для класса Hospital.
+     */
     TEST_CLASS(HospitalTests)
     {
     public:
+        /**
+         * @brief Проверка пустых коллекций в конструкторе по умолчанию.
+         */
         TEST_METHOD(DefaultConstructorEmptyCollections)
         {
             Hospital h;
+            Assert::IsTrue(h.getPersons().empty());
             Assert::IsTrue(h.getWorkers().empty());
             Assert::IsTrue(h.getPatients().empty());
+            Assert::IsTrue(h.getWards().empty());
         }
 
+        /**
+         * @brief Проверка защиты от дублирования ID между разными коллекциями.
+         */
         TEST_METHOD(DuplicateIdRejectedAcrossLists)
         {
             Hospital h;
@@ -172,9 +261,12 @@ namespace HospitalTests
             h.addPatient(pSameId);
 
             Assert::AreEqual(size_t(1), h.getWorkers().size());
-            Assert::AreEqual(size_t(0), h.getPatients().size());
+            Assert::AreEqual(size_t(0), h.getPatients().size()); // Пациент не добавился, так как ID 100 занят
         }
 
+        /**
+         * @brief Проверка дедупликации палат по номеру.
+         */
         TEST_METHOD(AddWardDeduplication)
         {
             Hospital h;
@@ -185,6 +277,27 @@ namespace HospitalTests
             Assert::AreEqual(size_t(2), h.getWards().size());
         }
 
+        /**
+         * @brief Проверка полиморфизма через ссылки базового типа.
+         */
+        TEST_METHOD(PolymorphismByReference)
+        {
+            // Создаем наследников
+            MedicalWorker w("Иванов И.И.", Specialization("Терапевт"), "Врач");
+            Patient p("Петров П.П.", Ward("101"), "Иванов И.И.");
+
+            // Ссылки на базовый тип
+            const Person& wRef = w;
+            const Person& pRef = p;
+
+            // Проверяем, что вызывается переопределенный getInfo()
+            Assert::IsTrue(wRef.getInfo().find("Терапевт") != std::string::npos);
+            Assert::IsTrue(pRef.getInfo().find("101") != std::string::npos);
+        }
+
+        /**
+         * @brief Проверка вывода медработников, наблюдающих за пациентом.
+         */
         TEST_METHOD(PrintWorkersForPatientOutput)
         {
             Hospital h;
@@ -211,6 +324,9 @@ namespace HospitalTests
             Assert::IsTrue(output.find("Смирнов О.В.") == std::string::npos);
         }
 
+        /**
+         * @brief Проверка вывода пациентов по палате.
+         */
         TEST_METHOD(PrintPatientsByWardOutput)
         {
             Hospital h;
