@@ -1,32 +1,33 @@
 #include "Patient.h"
 
-Patient::Patient() : Person() {}
+int Patient::nextId = 1;
 
-Patient::Patient(const std::string& name, const Ward& ward, const std::string& doctorName, const int id)
-    : Person(name, id), ward(ward), doctorName(doctorName) {
+Patient::Patient() : id(nextId++), name("") {}
+
+Patient::Patient(const std::string &name, const Ward &ward, const std::string &doctorName, const int id)
+    : id(id > 0 ? id : nextId++), name(name), ward(ward), doctorName(doctorName) 
+{
+    if (this->id >= nextId) nextId = this->id + 1;
 }
 
-const Ward& Patient::getWard() const noexcept { return ward; }
-const std::string& Patient::getDoctorName() const noexcept { return doctorName; }
-const std::vector<std::string>& Patient::getDiagnoses() const noexcept { return diagnoses; }
+int Patient::getId() const noexcept { return id; }
+const std::string &Patient::getName() const noexcept { return name; }
+const Ward &Patient::getWard() const noexcept { return ward; }
+const std::string &Patient::getDoctorName() const noexcept { return doctorName; }
+const std::vector<std::string> &Patient::getDiagnoses() const noexcept { return diagnoses; }
 
-void Patient::addDiagnosis(const std::string& diagnosis)
-{
-    diagnoses.push_back(diagnosis);
-}
+void Patient::addDiagnosis(const std::string &diagnosis) { diagnoses.push_back(diagnosis); }
 
-bool Patient::hasDiagnosis(const std::string& diagnosis) const noexcept
+bool Patient::hasDiagnosis(const std::string &diagnosis) const noexcept
 {
-    for (const std::string& d : diagnoses)
-        if (d == diagnosis)
-            return true;
+    for (const std::string &d : diagnoses)
+        if (d == diagnosis) return true;
     return false;
 }
 
 std::string Patient::getInfo() const
 {
-    std::string result = Person::getInfo();
-    result += "\n   Палата: " + ward.getNumber();
-    result += "\n   Лечащий врач: " + doctorName;
-    return result;
+    return "ID: " + std::to_string(id) + "\n   ФИО: " + name + 
+           "\n   Палата: " + ward.getNumber() + 
+           "\n   Лечащий врач: " + doctorName;
 }
