@@ -1,41 +1,31 @@
 #include <iostream>
 #include <vector>
+#include <variant> 
 #include "Hospital.h"
-#include "Person.h"
 #include "MedicalWorker.h"
 #include "Patient.h"
-#include "Ward.h"
-#include "Specialization.h"
-#include "Observation.h"
 
 int main() {
     system("chcp 65001 > nul");
 
     Hospital hospital;
-    
-    hospital.addWard(Ward("101"));
-    hospital.addWard(Ward("102"));
-    hospital.addSpecialization(Specialization("Терапевт"));
+  
 
-    MedicalWorker w1("Иванов Иван Иванович", Specialization("Терапевт"), "Врач-терапевт");
-    hospital.addWorker(w1);
-    
-    Patient p1("Петров Пётр Петрович", Ward("101"), "Иванов Иван Иванович");
-    hospital.addPatient(p1);
+    MedicalWorker derivedWorker("Алексеев А.А.", Specialization("Терапевт"), "Врач", 1000);
+    Patient derivedPatient("Сидоров С.С.", Ward("999"), "Неизвестный врач", 1001);
 
-    
-    // 1. Создаем обычную коллекцию базового типа
-    std::vector<Person> baseCollection;
+    // Коллекция объектов разных типов
+    std::vector<std::variant<MedicalWorker, Patient>> baseCollection;
+    baseCollection.push_back(derivedWorker);
+    baseCollection.push_back(derivedPatient);
 
-    // 2. Создаем наследников (можно взять уже созданных w1 и p1)
-    baseCollection.push_back(w1);
-    baseCollection.push_back(p1);
-
-    // 3. Итерируем как коллекцию базового класса
-    std::cout << "\n=== Коллекция базового типа ===" << std::endl;
-    for (const Person &item : baseCollection)
+    std::cout << "\n=== Коллекция разнородных объектов ===" << std::endl;
+    for (const auto& item : baseCollection)
     {
-        std::cout << item.getInfo() << "\n" << std::endl;
+        // std::visit вызывает getInfo() у того типа, который лежит внутри
+        std::visit([](const auto& obj) {
+            std::cout << obj.getInfo() << "\n" << std::endl;
+        }, item);
     }
 
     return 0;
